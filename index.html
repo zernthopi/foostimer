@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timer babyfoot</title>
+<meta name="theme-color" content="#04070d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#04070d;--sf:#0B1D3A;--ln:#1e3a60;--ink:#EEF6FB;--mu:#93aacb;--ac:#2AA9E0;--ac2:#8FD6F5;--blue:#075A8F;--amb:#FFE9B0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible Next",system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+h1,h2,h3,.num{font-family:"Big Shoulders Display","Atkinson Hyperlegible Next",system-ui,sans-serif;line-height:1.05;font-weight:700}
+h2{font-size:24px;margin:0}h3{font-size:19px;margin:22px 0 4px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);padding:8px 14px;font-weight:500}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+input[type=range]{accent-color:var(--ac);width:100%;height:34px;margin:0}
+input[type=checkbox]{accent-color:var(--ac);width:22px;height:22px;flex:none;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:18px}
+.muted{color:var(--mu)}.small{font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.row output{font-family:"Big Shoulders Display",sans-serif;font-size:22px;font-weight:700}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding-top:24px;padding-bottom:14px}
+header h1{font-size:36px;margin:0 0 12px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:700px){.modes{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.modes button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 14px;min-height:60px}
+.modes b{font-family:"Big Shoulders Display",sans-serif;font-size:21px;line-height:1.1}
+.modes small{color:var(--mu);font-size:14px}
+.modes button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#04121f}
+.modes button[aria-pressed=true] small{color:#04121f}
+</style>
+<header class="wrap">
+  <h1>Timer babyfoot</h1>
+  <div id="modes" class="modes" role="group" aria-label="Mode d'entraînement"></div>
+</header>
+
+<style>
+.stage{position:relative;background:#000;border:1px solid var(--ln);color:#fff;border-radius:22px;padding:16px 18px 14px;min-height:min(50vh,440px);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transition:background .2s,border-color .2s}
+.stage.hot{background:var(--sf);border-color:var(--ac)}
+.st-top{display:flex;justify-content:space-between;font-weight:600;font-size:17px;color:var(--ac2)}
+.mid{text-align:center;padding:8px 0}
+#big{font-size:clamp(96px,24vw,190px);font-variant-numeric:tabular-nums;line-height:.95}
+.shot{display:inline-block;margin-top:10px;font:700 clamp(28px,7vw,44px)/1.1 "Big Shoulders Display",sans-serif;background:var(--ac);color:#04121f;border-radius:14px;padding:6px 18px;max-width:100%}
+.shot.hint{background:none;color:var(--mu);font:500 18px/1.4 "Atkinson Hyperlegible Next",sans-serif;padding:6px 0}
+.rail{position:relative;height:58px;margin:10px 12px 0}
+.rail::before,#fill{content:"";position:absolute;left:0;top:14px;height:8px;border-radius:4px}
+.rail::before{right:0;background:#16233a}
+#fill{width:0;background:linear-gradient(90deg,var(--blue),var(--ac))}
+.tk{position:absolute;top:4px;width:2px;height:28px;margin-left:-1px;background:#2a3b58;border-radius:1px}
+.tk.lg{width:3px;margin-left:-1.5px;top:0;height:36px;background:#3d5478}
+.tk.on{background:var(--ac2)}
+.tk em{position:absolute;top:38px;left:50%;transform:translateX(-50%);font:600 13px/1 "Atkinson Hyperlegible Next",sans-serif;font-style:normal;color:#5d7393}
+.tk.lg em{top:40px;font-size:15px;color:#93aacb}
+.tk.on em{color:var(--ac2)}
+#head{position:absolute;top:9px;width:18px;height:18px;margin-left:-9px;background:#fff;border-radius:50%;left:0;box-shadow:0 0 0 4px rgba(42,169,224,.35)}
+#mark{position:absolute;top:-10px;width:14px;height:14px;margin-left:-7px;background:var(--amb);transform:rotate(45deg);border-radius:2px;display:none}
+#msg{margin:4px 0 0;min-height:1.4em;font-size:15px;color:var(--amb);text-align:center}
+</style>
+<section class="wrap">
+  <div class="stage" id="stage">
+    <div class="st-top"><span id="phase">Prêt</span><span><b id="reps">0</b> calls</span></div>
+    <div class="mid">
+      <div id="big" class="num">0.0</div>
+      <div id="shot" class="shot hint">Appuie sur Démarrer, place la balle, attends le call.</div>
+    </div>
+    <div>
+      <div class="rail"><i id="fill"></i><div id="ticks"></div><i id="head"></i><i id="mark"></i></div>
+      <p id="msg" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<style>
+.grid{display:grid;gap:16px;margin-top:16px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
+.col{display:grid;gap:16px}
+#dist{display:block;width:100%;height:220px;touch-action:none;border-radius:12px;border:1px solid var(--ln);background:var(--bg);color:var(--ac);cursor:crosshair;margin-top:8px}
+.distwrap{color:var(--mu)}
+</style>
+<main class="wrap grid">
+  <div class="col">
+    <section class="card">
+      <h2>Timing</h2>
+      <div class="row"><label for="T">Durée max de possession</label><output id="Tv"></output></div>
+      <input type="range" id="T" min="3" max="15" step="1">
+      <div class="row"><label for="pl">Délai de placement de la balle</label><output id="plv"></output></div>
+      <input type="range" id="pl" min="0.5" max="8" step="0.5">
+
+      <h3>Distribution du call</h3>
+      <p class="small muted" style="margin:0">Dessine au doigt la probabilité du call sur l'intervalle. <span id="mean"></span></p>
+      <div class="distwrap"><canvas id="dist" aria-label="Distribution temporelle du call, à dessiner au doigt"></canvas></div>
+      <div class="btns"><button id="bUni">Uniforme</button><button id="bGau">Gaussienne</button><button id="bSm">Lisser</button><button id="bUndo">Annuler</button></div>
+      <div class="row"><label for="mu">Centre µ</label><output id="muv"></output></div>
+      <input type="range" id="mu" min="0" step="0.1">
+      <div class="row"><label for="sd">Largeur σ</label><output id="sdv"></output></div>
+      <input type="range" id="sd" min="0.2" step="0.1">
+      <p class="small muted" style="margin:6px 0 0">Bouger µ ou σ redessine une gaussienne ; tu peux ensuite la retoucher au doigt.</p>
+    </section>
+  </div>
+
+  <div class="col">
+<style>
+.sh{display:grid;grid-template-columns:24px minmax(0,1fr) 56px 44px;gap:0 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}
+.sh input[type=text]{border:1px solid transparent;background:transparent;border-radius:8px;padding:6px 8px;font-size:16px;font-weight:600;width:100%}
+.sh input[type=text]:hover,.sh input[type=text]:focus{border-color:var(--ln)}
+.sh input[type=range]{grid-column:2/4;padding:0 8px}
+.sh output{font:700 21px "Big Shoulders Display",sans-serif;text-align:right}
+.sh .del{padding:0;width:44px;background:none;border-color:transparent;color:var(--mu);font-size:24px;line-height:1}
+.sh.off input[type=text],.sh.off output{opacity:.45}
+.add{display:flex;gap:8px;margin-top:12px}
+.add input{flex:1;border:1px solid var(--ln);border-radius:12px;padding:8px 12px;background:var(--bg);font-size:16px;min-height:44px}
+.sw{display:flex;gap:12px;align-items:center;margin-top:12px;min-height:32px}
+.link{background:none;border:0;padding:8px 0;color:var(--mu);text-decoration:underline;margin-top:4px}
+</style>
+    <section class="card">
+      <div class="row" style="margin:0"><h2 id="shTitle">Banque de tirs</h2><span class="small muted">poids → probabilité</span></div>
+      <div id="shots"></div>
+      <form id="addF" class="add"><input id="addN" placeholder="Nouveau tir" aria-label="Nom du nouveau tir"><button>Ajouter</button></form>
+      <label class="sw"><input type="checkbox" id="noRep"> Pas deux fois le même tir d'affilée</label>
+      <button id="bReset" class="link">Rétablir la liste par défaut de ce mode</button>
+    </section>
+
+<style>
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lbl{margin:14px 0 0;font-weight:600}
+select{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);padding:8px 10px;font-size:16px;margin-top:6px}
+</style>
+    <section class="card">
+      <h2>Annonces et sons</h2>
+      <p class="lbl">Annonce du tir</p>
+      <div class="seg" id="ann"><button data-v="early">Au début</button><button data-v="late">Au moment du call</button></div>
+      <p class="small muted" id="annHelp" style="margin:6px 0 0"></p>
+      <label class="sw"><input type="checkbox" id="annTime"> Annoncer le temps du call à l'avance</label>
+      <label class="sw"><input type="checkbox" id="bell"> Cloche au moment du call</label>
+      <label class="sw"><input type="checkbox" id="tick"> Tick à chaque seconde</label>
+      <label class="sw"><input type="checkbox" id="count"> Compter les secondes à voix haute</label>
+      <div class="row"><label for="tv">Volume du tick</label><output id="tvv"></output></div>
+      <input type="range" id="tv" min="0" max="1" step="0.05">
+      <div class="row"><label for="vv">Volume voix et cloche</label><output id="vvv"></output></div>
+      <input type="range" id="vv" min="0" max="1" step="0.05">
+      <div class="row"><label for="rt">Débit de la voix</label><output id="rtv"></output></div>
+      <input type="range" id="rt" min="0.7" max="1.8" step="0.05">
+      <label for="voice" class="lbl" style="display:block">Voix</label>
+      <select id="voice"></select>
+      <div class="btns"><button id="tVoice">Tester la voix</button><button id="tSnd">Tester les sons</button></div>
+    </section>
+
+<style>
+.st{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:15px;margin-top:6px}
+.st .b{height:12px;border-radius:6px;background:var(--bg);overflow:hidden}
+.st .b i{display:block;height:100%;background:var(--ac)}
+.st span:last-child{font-variant-numeric:tabular-nums;color:var(--mu)}
+.hist{margin:14px 0 0;padding-left:1.4em;color:var(--mu);font-size:15px}
+.hist b{color:var(--ink)}
+</style>
+    <section class="card">
+      <div class="row" style="margin:0"><h2>Séance</h2><button id="bClr">Remettre à zéro</button></div>
+      <p class="small muted" style="margin:6px 0 0">Calls sortis dans ce mode, avec la probabilité visée.</p>
+      <div id="stats"></div>
+      <ol id="hist" class="hist" reversed></ol>
+    </section>
+  </div>
+</main>
+
+<style>
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--ln);z-index:5}
+.gobtn{width:100%;min-height:60px;background:var(--ac);border:0;color:#04121f;font:700 26px "Big Shoulders Display",sans-serif}
+.gobtn.on{background:var(--ink);color:var(--bg)}
+</style>
+<div class="bar"><div class="wrap"><button id="go" class="gobtn">Démarrer</button></div></div>
+
+<script>
+{
+const NB=60;
+const DEF=[
+  {label:'Avant',sub:'3 barres',T:15,mu:9,sd:3,shots:['Poussée','Tirée','Centre']},
+  {label:'Demis',sub:'5 barres',T:10,mu:6,sd:2,shots:['Croisée','Décroisée','Planche','Droite']},
+  {label:'Arrière attaque',sub:'2 barres',T:15,mu:9,sd:3,shots:['Tirée longue','Tirée courte','Bande','Lift','Sur place','Poussée croisée','Lift passe','Lane','Changement de joueur tir','Changement de joueur bande','Changement de joueur passe']},
+  {label:'Arrière passe',sub:'2 → 5 barres',T:15,mu:8,sd:3,shots:['Croisée','Décroisée','Planche','Droite']}
+];
+const gauss=(T,mu,sd)=>Array.from({length:NB},(_,i)=>{const c=(i+.5)/NB*T;return Math.exp(-(((c-mu)/sd)**2)/2)});
+const norm=a=>{const m=Math.max(...a);return m>0?a.map(v=>v/m):a};
+const defMode=d=>({T:d.T,mu:d.mu,sd:d.sd,dist:norm(gauss(d.T,d.mu,d.sd)),shots:d.shots.map(n=>({n,w:5,on:true}))});
+const defaults=()=>({mode:0,place:2,ann:'late',annTime:false,bell:true,tick:true,tickVol:.6,voiceVol:1,rate:1.1,voice:'',noRep:false,count:false,modes:DEF.map(defMode)});
+const KEY='bfTimer.v1';
+let S=defaults();
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.modes)&&s.modes.length===4)S=Object.assign(defaults(),s)}catch(e){}
+const TMAX=15;S.modes.forEach(m=>{if(m.T>TMAX)m.T=TMAX;if(m.mu>m.T)m.mu=m.T;if(m.sd>m.T)m.sd=m.T});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const M=()=>S.modes[S.mode];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const F={T:v=>v+' s',pl:v=>v.toFixed(1)+' s',mu:v=>v.toFixed(1)+' s',sd:v=>v.toFixed(1)+' s',tv:v=>Math.round(v*100)+' %',vv:v=>Math.round(v*100)+' %',rt:v=>'×'+v.toFixed(2)};
+const setR=(id,v)=>{$(id).value=v;const o=$(id+'v');if(o)o.textContent=F[id](+v)};
+
+/* ---------- session ---------- */
+let SES={reps:0,counts:[{},{},{},{}],hist:[],last:null};
+let R={on:false,phase:'idle'};
+let actx=null,timer=null,wake=null,TK=[];
+function progress(t,T){const p=Math.max(0,Math.min(100,t/T*100))+'%';$('fill').style.width=p;$('head').style.left=p;TK.forEach((k,s)=>k.classList.toggle('on',s<=t+1e-6))}
+
+/* ---------- UI render ---------- */
+function renderModes(){
+  $('modes').innerHTML=DEF.map((d,i)=>`<button data-i="${i}" aria-pressed="${i===S.mode}"><b>${d.label}</b><small>${d.sub}</small></button>`).join('');
+}
+function renderRail(){
+  const T=M().T;let h='';
+  for(let s=0;s<=T;s++){const lg=s%5===0||s===T;h+=`<span class="tk${lg?' lg':''}" style="left:${s/T*100}%"><em>${s}</em></span>`}
+  $('ticks').innerHTML=h;TK=[...$('ticks').children];
+}
+function renderShots(){
+  const m=M();
+  $('shTitle').textContent='Tirs · '+DEF[S.mode].label;
+  $('shots').innerHTML=m.shots.map((s,i)=>`<div class="sh${s.on?'':' off'}" data-i="${i}">
+    <input type="checkbox" data-k="on" ${s.on?'checked':''} aria-label="Activer ${esc(s.n)}">
+    <input type="text" data-k="n" value="${esc(s.n)}" aria-label="Nom du tir">
+    <output></output>
+    <button class="del" data-k="del" aria-label="Supprimer ${esc(s.n)}">×</button>
+    <input type="range" data-k="w" min="0" max="10" step="1" value="${s.w}" aria-label="Poids de ${esc(s.n)}">
+  </div>`).join('');
+  updatePct();
+}
+function probs(m){const tot=m.shots.reduce((a,s)=>a+(s.on&&s.n.trim()?s.w:0),0);return m.shots.map(s=>tot&&s.on&&s.n.trim()?s.w/tot:0)}
+function updatePct(){
+  const p=probs(M());
+  $('shots').querySelectorAll('.sh').forEach((r,i)=>{r.querySelector('output').textContent=Math.round(p[i]*100)+' %';r.classList.toggle('off',!M().shots[i].on)});
+}
+function renderAnn(){
+  $('ann').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.ann));
+  $('annHelp').textContent=S.ann==='early'?'Le tir est dit au top départ ; la cloche indique quand tirer.':'Silence pendant la possession ; le nom du tir, dit au moment du call, est le signal.';
+}
+function renderStats(){
+  const m=M(),c=SES.counts[S.mode],p=probs(m);
+  const names=m.shots.map(s=>s.n);Object.keys(c).forEach(n=>{if(!names.includes(n))names.push(n)});
+  const max=Math.max(1,...names.map(n=>c[n]||0));
+  $('stats').innerHTML=names.map(n=>{const k=c[n]||0,i=m.shots.findIndex(s=>s.n===n);const tgt=i>=0?Math.round(p[i]*100):0;
+    return `<div class="st"><span>${esc(n)}</span><span class="b"><i style="width:${k/max*100}%"></i></span><span>${k} · visé ${tgt} %</span></div>`}).join('');
+  $('hist').innerHTML=SES.hist.slice(-8).reverse().map(h=>`<li><b>${esc(h.shot)}</b> à ${h.t.toFixed(1)} s · ${esc(DEF[h.mode].label)}</li>`).join('');
+  $('reps').textContent=SES.reps;
+}
+function syncUI(){
+  const m=M();
+  renderModes();
+  setR('T',m.T);setR('pl',S.place);
+  $('mu').max=m.T;$('sd').max=m.T;setR('mu',m.mu);setR('sd',m.sd);
+  setR('tv',S.tickVol);setR('vv',S.voiceVol);setR('rt',S.rate);
+  $('annTime').checked=S.annTime;$('bell').checked=S.bell;$('tick').checked=S.tick;$('count').checked=S.count;$('noRep').checked=S.noRep;
+  renderAnn();renderRail();renderShots();renderStats();draw();
+}
+
+/* ---------- distribution canvas ---------- */
+const cv=$('dist'),cx=cv.getContext('2d');let G={l:8,t:10,pw:1,ph:1};
+function draw(){
+  const w=cv.clientWidth,h=cv.clientHeight,r=window.devicePixelRatio||1;if(!w)return;
+  cv.width=Math.round(w*r);cv.height=Math.round(h*r);cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,w,h);
+  const acc=getComputedStyle(cv).color,mut=getComputedStyle(cv.parentElement).color,ln=getComputedStyle(cv).borderTopColor;
+  const P={l:10,r:12,t:12,b:24},pw=w-P.l-P.r,ph=h-P.t-P.b;G={l:P.l,t:P.t,pw,ph};
+  const m=M(),d=m.dist,T=m.T,step=T>20?5:T>10?2:1;
+  cx.font='500 12px "Atkinson Hyperlegible Next", sans-serif';cx.lineWidth=1;
+  for(let s=0;s<=T;s++){
+    const x=P.l+s/T*pw;cx.strokeStyle=ln;cx.globalAlpha=s%step?.4:1;
+    cx.beginPath();cx.moveTo(x+.5,P.t);cx.lineTo(x+.5,P.t+ph);cx.stroke();
+    if(s%step===0||s===T){cx.globalAlpha=1;cx.fillStyle=mut;cx.textAlign=s===0?'left':s===T?'right':'center';cx.fillText(s+(s===T?' s':''),x,h-7)}
+  }
+  cx.globalAlpha=1;cx.strokeStyle=ln;cx.beginPath();cx.moveTo(P.l,P.t+ph+.5);cx.lineTo(P.l+pw,P.t+ph+.5);cx.stroke();
+  const bw=pw/NB;cx.fillStyle=acc;cx.globalAlpha=.25;
+  d.forEach((v,i)=>cx.fillRect(P.l+i*bw,P.t+ph*(1-v),bw+.6,ph*v));
+  cx.globalAlpha=1;cx.strokeStyle=acc;cx.lineWidth=2.5;cx.lineJoin='round';cx.beginPath();
+  d.forEach((v,i)=>{const x=P.l+(i+.5)*bw,y=P.t+ph*(1-v);i?cx.lineTo(x,y):cx.moveTo(x,y)});cx.stroke();
+  const tot=d.reduce((a,b)=>a+b,0);
+  if(tot>0){
+    const c=i=>(i+.5)/NB*T,mean=d.reduce((a,v,i)=>a+c(i)*v,0)/tot,sd=Math.sqrt(d.reduce((a,v,i)=>a+v*(c(i)-mean)**2,0)/tot);
+    const x=P.l+mean/T*pw;cx.setLineDash([4,4]);cx.strokeStyle=mut;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x,P.t);cx.lineTo(x,P.t+ph);cx.stroke();cx.setLineDash([]);
+    $('mean').textContent=`Moyenne ${mean.toFixed(1)} s, écart-type ${sd.toFixed(1)} s.`;
+  }else $('mean').textContent='Courbe vide : le call sera uniforme.';
+}
+new ResizeObserver(draw).observe(cv);
+
+const U=[];let lastPush=0;
+function pushUndo(force){const n=Date.now();const ok=force||n-lastPush>700;lastPush=n;if(!ok)return;U.push({m:S.mode,d:M().dist.slice(),mu:M().mu,sd:M().sd});if(U.length>40)U.shift()}
+let painting=false,last=null;
+function paint(e){
+  const r=cv.getBoundingClientRect();
+  const x=(e.clientX-r.left-G.l)/G.pw,y=1-(e.clientY-r.top-G.t)/G.ph;
+  const i=Math.max(0,Math.min(NB-1,Math.floor(x*NB))),v=Math.max(0,Math.min(1,y));
+  const d=M().dist;
+  if(last&&last.i!==i){const a=Math.min(last.i,i),b=Math.max(last.i,i);for(let k=a;k<=b;k++){const f=(k-last.i)/(i-last.i);d[k]=last.v+(v-last.v)*f}}
+  else d[i]=v;
+  last={i,v};draw();
+}
+cv.addEventListener('pointerdown',e=>{pushUndo(true);painting=true;last=null;try{cv.setPointerCapture(e.pointerId)}catch(_){}paint(e);e.preventDefault()});
+cv.addEventListener('pointermove',e=>{if(painting)paint(e)});
+const endPaint=()=>{if(painting){painting=false;last=null;save()}};
+cv.addEventListener('pointerup',endPaint);cv.addEventListener('pointercancel',endPaint);
+
+$('bUni').onclick=()=>{pushUndo(true);M().dist=Array(NB).fill(1);draw();save()};
+$('bGau').onclick=()=>{pushUndo(true);const m=M();m.dist=norm(gauss(m.T,m.mu,m.sd));draw();save()};
+$('bSm').onclick=()=>{pushUndo(true);let d=M().dist;for(let p=0;p<2;p++)d=d.map((v,i)=>(d[Math.max(0,i-1)]+2*v+d[Math.min(NB-1,i+1)])/4);M().dist=norm(d);draw();save()};
+$('bUndo').onclick=()=>{const u=U.pop();if(!u)return;const m=S.modes[u.m];m.dist=u.d;m.mu=u.mu;m.sd=u.sd;if(u.m!==S.mode)S.mode=u.m;syncUI();save()};
+
+/* ---------- controls ---------- */
+$('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mode=+b.dataset.i;save();syncUI();if(R.on)idleStage('Mode changé, appliqué au prochain call')});
+const onR=(id,fn)=>$(id).addEventListener('input',()=>{const v=+$(id).value;fn(v);const o=$(id+'v');if(o)o.textContent=F[id](v);save()});
+onR('T',v=>{const m=M();m.T=v;if(m.sd>v){m.sd=v;setR('sd',v)}if(m.mu>v){m.mu=v;setR('mu',v)}$('mu').max=v;$('sd').max=v;renderRail();draw()});
+onR('pl',v=>S.place=v);
+onR('mu',v=>{pushUndo();const m=M();m.mu=v;m.dist=norm(gauss(m.T,m.mu,m.sd));draw()});
+onR('sd',v=>{pushUndo();const m=M();m.sd=v;m.dist=norm(gauss(m.T,m.mu,m.sd));draw()});
+onR('tv',v=>S.tickVol=v);onR('vv',v=>S.voiceVol=v);onR('rt',v=>S.rate=v);
+['annTime','bell','tick','noRep','count'].forEach(k=>$(k).addEventListener('change',()=>{S[k]=$(k).checked;save()}));
+$('ann').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.ann=b.dataset.v;renderAnn();save()});
+$('voice').addEventListener('change',()=>{S.voice=$('voice').value;save()});
+
+$('shots').addEventListener('input',e=>{
+  const row=e.target.closest('.sh');if(!row)return;const s=M().shots[+row.dataset.i],k=e.target.dataset.k;
+  if(k==='n')s.n=e.target.value;if(k==='w')s.w=+e.target.value;if(k==='on')s.on=e.target.checked;
+  updatePct();renderStats();save();
+});
+$('shots').addEventListener('click',e=>{
+  const b=e.target.closest('[data-k=del]');if(!b)return;M().shots.splice(+b.closest('.sh').dataset.i,1);renderShots();renderStats();save();
+});
+$('addF').addEventListener('submit',e=>{e.preventDefault();const n=$('addN').value.trim();if(!n)return;M().shots.push({n,w:5,on:true});$('addN').value='';renderShots();renderStats();save()});
+let resetArm=0;
+$('bReset').onclick=()=>{
+  if(Date.now()-resetArm>3000){resetArm=Date.now();$('bReset').textContent='Appuie encore pour confirmer';setTimeout(()=>$('bReset').textContent='Rétablir la liste par défaut de ce mode',3000);return}
+  M().shots=DEF[S.mode].shots.map(n=>({n,w:5,on:true}));resetArm=0;$('bReset').textContent='Rétablir la liste par défaut de ce mode';renderShots();renderStats();save();
+};
+$('bClr').onclick=()=>{SES={reps:0,counts:[{},{},{},{}],hist:[],last:null};renderStats()};
+
+/* ---------- audio ---------- */
+function audio(){
+  if(!actx){const A=window.AudioContext||window.webkitAudioContext;if(A)try{actx=new A()}catch(e){}}
+  if(actx&&actx.state==='suspended')actx.resume();
+}
+function tone(f,d,v,type,when){
+  if(!actx||v<=0)return;const t=actx.currentTime+(when||0),o=actx.createOscillator(),g=actx.createGain();
+  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d+.03);
+}
+const tick=strong=>tone(strong?1900:1500,.035,S.tickVol*(strong?.9:.55),'triangle');
+const goSnd=()=>{tone(700,.12,.6*S.voiceVol);tone(1050,.2,.6*S.voiceVol,'sine',.12)};
+const bell=()=>[0,.15,.3].forEach(w=>{tone(1568,.45,.55*S.voiceVol,'sine',w);tone(3136,.25,.15*S.voiceVol,'sine',w)});
+
+let voices=[];
+function loadVoices(){
+  if(!window.speechSynthesis)return;const all=speechSynthesis.getVoices(),fr=all.filter(v=>/^fr/i.test(v.lang));voices=fr.length?fr:all;
+  $('voice').innerHTML='<option value="">Voix française par défaut</option>'+voices.map(v=>`<option value="${esc(v.name)}"${v.name===S.voice?' selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('');
+}
+function speak(txt,rate){
+  if(!window.speechSynthesis||!txt)return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='fr-FR';const v=voices.find(v=>v.name===S.voice);if(v)u.voice=v;u.rate=rate||S.rate;u.volume=S.voiceVol;speechSynthesis.speak(u)}catch(e){}
+}
+if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+$('tVoice').onclick=()=>{audio();const s=M().shots.find(s=>s.on)||{n:'Planche'};speak(S.annTime?`${s.n}, 7 secondes`:s.n)};
+$('tSnd').onclick=()=>{audio();goSnd();[0,1,2].forEach(i=>setTimeout(()=>tick(i===2),500+i*400));setTimeout(bell,1800)};
+
+/* ---------- drill loop ---------- */
+function pickShot(m){
+  let c=m.shots.filter(s=>s.on&&s.w>0&&s.n.trim());
+  if(S.noRep&&c.length>1)c=c.filter(s=>s.n!==SES.last);
+  const tot=c.reduce((a,s)=>a+s.w,0);if(!tot)return null;
+  let u=Math.random()*tot;for(const s of c){u-=s.w;if(u<=0)return s.n}return c[c.length-1].n;
+}
+function sampleT(m){
+  const d=m.dist,tot=d.reduce((a,b)=>a+b,0);if(tot<=0)return Math.max(.3,Math.random()*m.T);
+  let u=Math.random()*tot;for(let i=0;i<NB;i++){u-=d[i];if(u<=0)return Math.max(.3,(i+Math.random())/NB*m.T)}return m.T;
+}
+const secTxt=t=>`${t} seconde${t>1?'s':''}`;
+function stage(phase,big,shot,hint,hot){
+  $('phase').textContent=phase;if(big!=null)$('big').textContent=big;
+  if(shot!=null){$('shot').textContent=shot;$('shot').classList.toggle('hint',!!hint)}
+  $('stage').classList.toggle('hot',!!hot);
+}
+function idleStage(msg){$('msg').textContent=msg||''}
+function startPlace(now){R.phase='place';R.t0=now;$('stage').classList.remove('hot');$('phase').textContent='Placement de la balle'}
+function startPoss(now){
+  const m=M(),sh=pickShot(m);
+  if(!sh){stop();$('msg').textContent='Active au moins un tir avec un poids supérieur à 0.';return}
+  let t=sampleT(m);if(S.annTime)t=Math.max(1,Math.min(m.T,Math.round(t)));
+  Object.assign(R,{phase:'poss',t0:now,callT:t,shot:sh,T:m.T,next:1,mode:S.mode});
+  goSnd();
+  const say=S.ann==='early'?sh+(S.annTime?', '+secTxt(t):''):(S.annTime?secTxt(t):'');
+  if(say){speak(say);R.quiet=now+((say.length*75+350)/S.rate)}else R.quiet=0;
+  const info=S.ann==='early'?sh:(S.annTime?`Call à ${t} s`:'Attends le call…');
+  stage('Possession','0.0',info,S.ann!=='early',false);
+  progress(0,m.T);
+  const mk=$('mark');if(S.annTime){mk.style.left=t/m.T*100+'%';mk.style.display='block'}else mk.style.display='none';
+}
+function doCall(now){
+  if(S.ann==='early'||S.bell)bell();
+  if(S.ann==='late')speak(R.shot);
+  SES.reps++;SES.last=R.shot;const c=SES.counts[R.mode];c[R.shot]=(c[R.shot]||0)+1;SES.hist.push({shot:R.shot,t:R.callT,mode:R.mode});if(SES.hist.length>200)SES.hist.shift();
+  stage('Call',R.callT.toFixed(1),R.shot,false,true);progress(R.callT,R.T);
+  const mk=$('mark');mk.style.left=R.callT/R.T*100+'%';mk.style.display='block';
+  renderStats();
+  startPlace(now);
+}
+function step(){
+  if(!R.on)return;const now=performance.now(),el=(now-R.t0)/1000;
+  if(R.phase==='place'){
+    if(el>=S.place)startPoss(now);
+    else if(el>.9||SES.reps===0){$('big').textContent=Math.max(0,S.place-el).toFixed(1);$('phase').textContent='Placement de la balle';$('stage').classList.remove('hot')}
+  }else if(R.phase==='poss'){
+    while(R.next<=el&&R.next<R.callT){if(S.tick)tick(R.next%5===0);if(S.count&&now>=R.quiet)speak(String(R.next),Math.max(1.3,S.rate));R.next++}
+    $('big').textContent=Math.min(el,R.callT).toFixed(1);progress(Math.min(el,R.callT),R.T);
+    if(el>=R.callT)doCall(now);
+  }
+}
+async function lock(){try{if(navigator.wakeLock)wake=await navigator.wakeLock.request('screen')}catch(e){wake=null}}
+document.addEventListener('visibilitychange',()=>{if(R.on&&document.visibilityState==='visible')lock()});
+function start(){
+  audio();
+  if(window.speechSynthesis){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
+  if(!pickShot(M())){$('msg').textContent='Active au moins un tir avec un poids supérieur à 0.';return}
+  $('msg').textContent=window.speechSynthesis?'':'Synthèse vocale indisponible dans ce navigateur : seuls les sons fonctionnent.';
+  R.on=true;startPlace(performance.now());$('shot').textContent='Place la balle';$('shot').classList.add('hint');$('mark').style.display='none';progress(0,M().T);
+  timer=setInterval(step,20);lock();
+  $('go').textContent='Stop';$('go').classList.add('on');
+}
+function stop(){
+  R.on=false;R.phase='idle';clearInterval(timer);if(window.speechSynthesis)speechSynthesis.cancel();
+  try{wake&&wake.release()}catch(e){}wake=null;
+  stage('Arrêté',null,null,false,false);
+  $('go').textContent='Démarrer';$('go').classList.remove('on');
+}
+$('go').onclick=()=>R.on?stop():start();
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();R.on?stop():start()}});
+
+syncUI();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
